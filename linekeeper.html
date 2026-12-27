@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LineKeeper, 최태웅</title>
+<meta name="description" content="가상 물류로봇 30대가 엔진 라인에 부품을 나르는 관제 서버. 움직이는 관제 화면을 직접 눌러 보세요.">
+<meta property="og:title" content="LineKeeper, 최태웅">
+<meta property="og:description" content="가상 물류로봇 30대가 엔진 라인에 부품을 나르는 관제 서버. 움직이는 관제 화면을 직접 눌러 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ansancitiboi.github.io/linekeeper.html">
+<meta property="og:image" content="https://ansancitiboi.github.io/images/control-room.png">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/pretendard.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero page">
+  <nav class="wrap" aria-label="주요 메뉴">
+    <a class="me" href="index.html">최태웅</a>
+    <a href="linekeeper.html" aria-current=page>LineKeeper</a>
+    <a href="https://marble-devourer-a02.notion.site/DolChat-Project-2e031fe5bfa680539bc9fc7606282e8e" target="_blank" rel="noopener">DolChat</a>
+    <a href="https://github.com/ansancitiboi">GitHub</a>
+  </nav>
+  <div class="wrap head">
+    <h1>LineKeeper</h1>
+    <p class="lead">가상 물류로봇 30대에 배송을 맡기고 지켜보는 서버입니다. 기능을 늘리는 대신, 로봇이 여러 대일 때 생기는 어긋남을 막고 막았다는 것을 시험으로 확인했습니다.</p>
+    <p class="links"><a class="button" href="https://github.com/ansancitiboi/linekeeper">코드와 문서 보기</a></p>
+    <dl>
+      <div><dt>기간</dt><dd>2026.12부터 진행 중</dd></div>
+      <div><dt>인원</dt><dd>개인 프로젝트. AI 도구(Claude)와 함께 개발하고, 결정한 이유와 실험 결과를 문서로 남겼습니다</dd></div>
+      <div><dt>기술</dt><dd>Java 21, Spring Boot 4.2, PostgreSQL 18, MQTT, React, TypeScript, Docker Compose, Prometheus, Grafana</dd></div>
+    </dl>
+  </div>
+  <div class="stage">
+    <iframe src="demo/index.html" title="움직이는 LineKeeper 관제 화면"></iframe>
+    <a class="still" href="demo/index.html"><img src="images/map.png" alt="로봇 30대가 창고에서 라인으로 부품을 나르는 관제 화면" width="1052" height="796"><span>움직이는 화면 열기</span></a>
+  </div>
+  <p class="wrap caption">브라우저 안에서 가짜 데이터로 움직이는 관제 화면입니다. <b>경고 표지판이 붙은 로봇이나 빨간 라인을 눌러 보세요.</b> <a href="demo/index.html">전체 화면으로 보기</a></p>
+</header>
+
+<main>
+<section class="wrap first">
+  <h2>무엇이 어긋나고, 어떻게 막았나</h2>
+  <ul class="proof">
+    <li><strong>0<small>건</small></strong><h3>같은 일을 두 로봇이 맡음</h3><p>진행 중인 작업에만 걸리는 PostgreSQL 부분 유니크 인덱스로 막았습니다. 코드가 틀려도 DB가 거절합니다.</p><p class="how">배차기 8개를 동시에 돌린 테스트</p></li>
+    <li><strong>0<small>건</small></strong><h3>서버가 죽어 배송이 사라짐</h3><p>상태와 명령을 한 트랜잭션에 저장한 뒤 보냅니다. 다시 켜지면 DB를 보고 이어서 합니다.</p><p class="how">배송 중 서버를 20번 강제 종료한 테스트</p></li>
+    <li><strong>0<small>건</small></strong><h3>로봇끼리 길에서 겹침</h3><p>자리 하나는 로봇 한 대만 예약합니다. 길을 한 방향으로 정해 서로 기다리는 고리도 없앴습니다.</p><p class="how">가상 24시간 모의실험 3번</p></li>
+  </ul>
+
+  <h2>로봇이 끊겼다. 부품을 실었을까?</h2>
+  <p class="text">가장 어려웠던 문제입니다. 작업을 바로 넘기면 부품이 두 번 가고, 넘기지 않으면 라인이 멈춥니다. <span style="white-space:nowrap">“실었다”는</span> 보고는 끊긴 로봇에게서 오지 않습니다. 그래서 보고가 아니라 <b>서버가 싣는 것을 승인해 DB에 저장한 순간</b>을 경계로 삼았습니다.</p>
+  <div class="boundary">
+    <div class="before">
+      <svg viewBox="0 0 120 60" aria-hidden="true"><use href="#robot" x="0" y="8" fill="#6a4df5"/></svg>
+      <h3>승인 전에 끊기면 넘긴다</h3>
+      <p>부품이 없는 것이 확실합니다. 30초 기다린 뒤 다른 로봇에 맡깁니다.</p>
+    </div>
+    <p class="gate">승인</p>
+    <div class="after">
+      <svg viewBox="0 0 120 60" aria-hidden="true"><use href="#robot" x="0" y="8" fill="#f26a1b"/><rect x="44" y="2" width="20" height="20" rx="5" fill="#fff" stroke="#f26a1b" stroke-width="2.5"/><path d="M49 12h10M54 7v10" stroke="#43547f" stroke-width="3" stroke-linecap="round"/></svg>
+      <h3>승인 뒤에 끊기면 넘기지 않는다</h3>
+      <p>실었을 수 있습니다. 다시 연결되기를 기다리거나 화면에서 사람을 부릅니다.</p>
+    </div>
+  </div>
+  <p class="text note">운영 환경에서 배정된 로봇의 통신을 끊어 보니 30.1초 뒤에 끊겼다고 판단했고, 21ms 만에 다른 로봇이 일을 받았습니다. (한 번 시험한 결과)</p>
+
+  <h2>직접 만든 배차 점수를 버렸습니다</h2>
+  <div class="split">
+    <p class="text">급한 정도, 거리, 기다린 시간을 더한 점수를 만들어 단순한 방식과 비교했습니다. 단순한 방식은 먼저 온 요청에 가까운 로봇을 보내는 것입니다. 조건 12개에서 같은 난수로 30번씩 돌려 라인이 멈춘 시간을 쟀더니 단순한 방식이 더 나았습니다. 그래서 기본값을 바꾸고, 실패한 후보와 이유를 <a href="https://github.com/ansancitiboi/linekeeper/blob/main/docs/decisions/0018-nearest-by-default.md">문서로 남겼습니다</a>.</p>
+    <div class="tally" role="img" aria-label="조건 12개 중 단순한 방식이 나은 것 6개, 직접 만든 점수가 나은 것 1개, 차이를 확인하지 못한 것 5개">
+      <div style="flex:6" class="simple"><b>6</b><span>단순한 방식이 덜 멈춤</span></div>
+      <div style="flex:5" class="same"><b>5</b><span>차이를 확인하지 못함</span></div>
+      <div style="flex:1" class="mine"><b>1</b><span>내 점수</span></div>
+    </div>
+  </div>
+
+  <h2>찾아서 고친 문제</h2>
+  <div class="cases">
+    <details open>
+      <summary>배송이 끝난 직후 같은 부품을 한 번 더 요청했다</summary>
+      <p>25번 돌리면 2번 실패하는 테스트가 있었습니다. 부족한지 검사하는 일과 배송을 끝내는 일이 겹친 것이 원인이었습니다. <code>READ COMMITTED</code>에서는 문장이 시작할 때의 잔량을 보기 때문에, 막 채워진 라인을 아직 부족하다고 판단했습니다. 앞의 요청은 이미 끝나서 유니크 인덱스에도 걸리지 않았습니다.</p>
+      <p>두 트랜잭션을 일부러 겹치게 해 늘 실패하는 테스트를 만들고, <code>FOR UPDATE</code>로 최신 잔량을 다시 확인하게 고쳤습니다. <a href="https://github.com/ansancitiboi/linekeeper/blob/main/docs/troubleshooting/01-duplicate-request.md">자세한 기록</a></p>
+    </details>
+    <details>
+      <summary>기록이 쌓이면 느려질 쿼리를 미리 찾았다</summary>
+      <p>이벤트 약 124만 건을 쌓고 서버가 되풀이하는 쿼리를 쟀습니다. 두 쿼리가 테이블을 처음부터 끝까지 읽고 있었고, 그중 하나는 길이 막혔을 때만 200ms마다 돌아서 장애 때만 느려지는 모양이었습니다.</p>
+      <div class="bars" role="img" aria-label="막힌 기록 확인 31.30밀리초에서 0.04밀리초, 끊긴 시간 확인 112.78밀리초에서 0.14밀리초">
+        <p><span>막힌 기록 확인</span><i style="width:27.8%"></i><b>31.30ms에서 0.04ms</b></p>
+        <p><span>끊긴 시간 확인</span><i style="width:100%"></i><b>112.78ms에서 0.14ms</b></p>
+      </div>
+      <p>인덱스를 더한 대가로 이벤트를 쓰는 시간은 24% 늘었습니다. 배송량에 비해 작은 비용인지까지 확인하고 정했습니다. <a href="https://github.com/ansancitiboi/linekeeper/blob/main/docs/troubleshooting/03-slow-queries.md">자세한 기록</a></p>
+    </details>
+    <details>
+      <summary>통신이 모두 끊겼는데 로봇 30대가 정상으로 보였다</summary>
+      <p>MQTT 브로커를 45초 멈춰 보고 알았습니다. 서버 쪽 통신이 끊긴 동안에는 로봇 탓을 하지 않게 만들었는데, 그 사실을 화면에 알리지 않았습니다. 판단은 맞았지만 보는 사람은 속았습니다.</p>
+      <p>화면에 끊김을 따로 표시하고 Prometheus 지표를 더했습니다. 다시 멈춰 보고 보이는 것을 확인했습니다. <a href="https://github.com/ansancitiboi/linekeeper/blob/main/docs/troubleshooting/04-production-faults.md">자세한 기록</a></p>
+    </details>
+  </div>
+  <p class="text note">로봇과 라인은 시뮬레이터이고 수치는 모두 가상 공장에서 잰 값입니다. 실제 로봇의 위치 오차나 사람, 장애물은 다루지 않았습니다.</p>
+</section>
+</main>
+<a class="next night" href="https://marble-devourer-a02.notion.site/DolChat-Project-2e031fe5bfa680539bc9fc7606282e8e" target="_blank" rel="noopener"><span class="wrap"><small>다른 프로젝트</small><b>DolChat</b>아이돌과 팬이 실시간으로 소통하는 팬덤 플랫폼 (노션에서 열림)</span></a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="robot" viewBox="-20 -16 40 32" width="60" height="48" overflow="visible"><path d="M-9-10h5M4-10h5M-9 10h5M4 10h5" stroke="#18213d" stroke-width="5" stroke-linecap="round"/><rect x="-15" y="-10.5" width="30" height="21" rx="6"/><rect x="-11.5" y="-7.5" width="20" height="15" rx="3.5" fill="#fff" opacity=".2"/><path d="M12-6v3M12 3v3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol></svg>
+</body>
+</html>
