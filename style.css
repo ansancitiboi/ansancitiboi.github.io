@@ -22,9 +22,12 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.86em;
 nav { display: flex; flex-wrap: wrap; gap: 4px 26px; align-items: center; padding-block: 18px; font-size: 16px; font-weight: 600; }
 nav a { color: var(--ink); text-decoration: none; padding: 8px 0; }
 nav a:hover, nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+h1.me { max-width: none; letter-spacing: -0.02em; line-height: 1.4; }
+.me span { margin-left: 8px; font-size: 16px; font-weight: 600; color: #3a4668; }
+.hero.slim { padding-bottom: 0; }
+.slim nav { padding-block: 24px; }
+.slim nav .me { font-size: 26px; }
 nav .me { margin-right: auto; font-size: 19px; font-weight: 800; }
-.intro { padding-block: 44px 36px; }
-.intro p { max-width: 36em; margin-top: 20px; font-size: 19px; color: #3a4668; }
 .stage { max-width: 1440px; margin-inline: auto; }
 .stage iframe { display: block; width: 100%; height: min(860px, 62vw); min-height: 640px; border: 0; background: var(--floor); }
 .still { display: none; }
@@ -146,8 +149,7 @@ details[open] { padding-bottom: 14px; }
   .still img { display: block; width: 100%; height: auto; }
   .still span { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 11px 20px; border-radius: 9px; background: var(--ink); color: #fff; font-weight: 650; white-space: nowrap; }
   .caption b, .caption a { display: none; }
-  .intro { padding-block: 22px 24px; }
-  .intro p, .lead { font-size: 17px; }
+  .lead { font-size: 17px; }
   section { padding-block: 68px; }
   main .first > h2 { margin-top: 60px; }
   .project.night .shot { order: 0; }
