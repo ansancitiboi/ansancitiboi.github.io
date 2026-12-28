@@ -61,6 +61,8 @@ dt { font-weight: 700; }
 .boundary .gate { display: flex; align-items: center; margin: 0; padding: 0 14px; background: var(--building); color: #fff; font-size: 19px; font-weight: 750; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 0.12em; justify-content: center; }
 
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; align-items: center; }
+.day { border-top: 2px solid var(--ink); }
+.day div { grid-template-columns: 9em minmax(0, 1fr); }
 .tally { display: flex; gap: 5px; }
 .tally div { display: flex; flex-direction: column; justify-content: space-between; height: 168px; padding: 14px; border-radius: 8px; font-size: 14px; font-weight: 600; line-height: 1.4; }
 .tally b { font-size: 40px; font-weight: 800; line-height: 1; }
