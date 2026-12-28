@@ -56,17 +56,15 @@
 </div>
 
 <section id="projects" aria-label="프로젝트">
-  <a class="project" href="linekeeper.html">
-    <div class="shot map"><img src="images/map.png" alt="로봇 30대가 창고에서 라인으로 부품을 나르는 LineKeeper 관제 화면" width="1052" height="796"></div>
+  <article class="project">
+    <div class="shot map"><iframe src="demo/map.html" title="LineKeeper의 움직이는 지도" tabindex="-1" aria-hidden="true"></iframe></div>
     <div class="about">
       <h2>LineKeeper</h2>
-      <p>가상 물류로봇 30대가 엔진 라인에 부품을 나르게 하고 지켜보는 서버입니다. 중복 배송과 길 겹침을 막고, 통신이 끊겨도 부품이 두 번 가지 않게 했습니다.</p>
-      <ul><li>배송 중 서버를 20번 강제 종료해도 유실과 중복 0건</li><li>24시간 운영, 배송 5,799건에서 유실과 중복 0건</li><li>직접 만든 배차 점수를 실험으로 검증하고 버림</li></ul>
-      <p class="meta">개인 프로젝트, 2026.12부터<br>Java 21, Spring Boot, PostgreSQL, MQTT, React</p>
-      <span class="button">움직이는 화면과 자세한 내용</span>
+      <p>가상 물류로봇 30대가 엔진 라인에 부품을 나르게 하는 배차·관제 서버</p>
+      <a class="button" href="linekeeper.html">LineKeeper 자세히 보기</a>
     </div>
-  </a>
-  <a class="project night" href="https://marble-devourer-a02.notion.site/DolChat-Project-2e031fe5bfa680539bc9fc7606282e8e" target="_blank" rel="noopener">
+  </article>
+  <article class="project night">
     <div class="shot"><svg class="fan" viewBox="0 36 600 330" role="img" aria-label="아이돌이 보낸 메시지가 Kafka와 Redis를 거쳐, 서버 세 대에 나눠 접속한 팬들에게 전달되는 그림">
 <path d="M66 190h54M222 190h30M340 190C370 190 366 81 392 81M340 190h52M340 190C370 190 366 299 392 299" class="on"/>
 <circle cx="42" cy="190" r="15" fill="#fff"/><path d="m42 180 3 6.5 7 .8-5.2 4.8 1.4 7-6.2-3.5-6.2 3.5 1.4-7-5.2-4.8 7-.8Z" fill="#f26a1b"/><text x="42" y="230" class="s">아이돌</text><path d="M18 128h66a9 9 0 0 1 9 9v18a9 9 0 0 1-9 9H54l-10 11-3-11H18a9 9 0 0 1-9-9v-18a9 9 0 0 1 9-9Z" fill="#fff"/><text x="51" y="152" fill="#18213d" class="s">고마워</text>
@@ -76,12 +74,10 @@
 </svg></div>
     <div class="about">
       <h2>DolChat</h2>
-      <p>아이돌과 팬이 실시간으로 소통하는 팬덤 플랫폼입니다. 채팅과 투표가 한꺼번에 몰리는 때를 생각해 서비스 14개로 나눠 만들었습니다.</p>
-      <ul><li>아이돌의 메시지를 여러 서버에 접속한 팬에게 실시간 전달</li><li>동시에 눌러도 한 번만 집계되는 투표</li><li>서비스 간 통신의 평균 응답을 571ms에서 약 114ms로 단축</li></ul>
-      <p class="meta">3인 팀, 2026.01부터 2026.04까지<br>Java 21, Spring Boot, Kafka, Redis, MongoDB, Elasticsearch</p>
-      <span class="button">노션에서 자세히 보기</span>
+      <p>아이돌과 팬이 실시간으로 소통하는 팬덤 플랫폼</p>
+      <a class="button" href="https://marble-devourer-a02.notion.site/DolChat-Project-2e031fe5bfa680539bc9fc7606282e8e" target="_blank" rel="noopener">DolChat 자세히 보기 (노션)</a>
     </div>
-  </a>
+  </article>
 </section>
 
 </main>

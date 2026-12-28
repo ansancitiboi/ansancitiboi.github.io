@@ -24,7 +24,7 @@
   </nav>
   <div class="wrap head">
     <h1>LineKeeper</h1>
-    <p class="lead">가상 물류로봇 30대에 배송을 맡기고 지켜보는 서버입니다. 기능을 늘리는 대신, 로봇이 여러 대일 때 생기는 어긋남을 막고 막았다는 것을 시험으로 확인했습니다.</p>
+    <p class="lead">가상 물류로봇 30대에 배송을 맡기고 지켜보는 서버입니다. 로봇이 여러 대일 때 생기는 어긋남을 막고 막았다는 것을 시험으로 확인했습니다.</p>
     <p class="links"><a class="button" href="https://github.com/ansancitiboi/linekeeper">코드와 문서 보기</a></p>
     <dl>
       <div><dt>기간</dt><dd>2026.12부터 진행 중</dd></div>
@@ -36,19 +36,42 @@
     <iframe src="demo/index.html" title="움직이는 LineKeeper 관제 화면"></iframe>
     <a class="still" href="demo/index.html"><img src="images/map.png" alt="로봇 30대가 창고에서 라인으로 부품을 나르는 관제 화면" width="1052" height="796"><span>움직이는 화면 열기</span></a>
   </div>
-  <p class="wrap caption">브라우저 안에서 가짜 데이터로 움직이는 관제 화면입니다. <b>경고 표지판이 붙은 로봇이나 빨간 라인을 눌러 보세요.</b> <a href="demo/index.html">전체 화면으로 보기</a></p>
+  <p class="wrap caption">브라우저 안에서 가짜 데이터로 움직이는 관제 화면입니다. <b>경고 표지판이 붙은 로봇이나 빨간 라인을 눌러 보세요.</b> 창고 재고의 숫자는 이 데모에서 줄지 않습니다. <a href="demo/index.html">전체 화면으로 보기</a></p>
 </header>
 
 <main>
 <section class="wrap first">
-  <h2>무엇이 어긋나고, 어떻게 막았나</h2>
+  <ul class="toc" aria-label="이 페이지의 내용">
+    <li><a href="#system">시스템 구조</a></li><li><a href="#guard">막은 문제</a></li><li><a href="#lost">로봇 끊김</a></li><li><a href="#stock">창고 재고</a></li><li><a href="#experiment">실험</a></li><li><a href="#day">24시간 운영</a></li><li><a href="#cases">고친 문제</a></li><li><a href="#limit">한계</a></li>
+  </ul>
+
+  <h2 id="system">시스템 구조</h2>
+  <div class="arch">
+    <div class="side"><p><b>가상 라인 10곳</b>부품을 쓰고 남은 수량을 알린다</p><p><b>가상 로봇 30대</b>허가받은 곳까지만 움직인다</p></div>
+    <p class="wire">MQTT<small>VDA 5050 일부</small></p>
+    <div class="core"><h3>서버</h3><ul><li>부품 요청</li><li>로봇 배차</li><li>길 허가</li><li>끊김 처리</li><li>창고 재고</li><li>생산계획</li></ul><p>Spring Boot 한 대가 모든 판단을 합니다.</p></div>
+    <p class="wire">SQL, SSE</p>
+    <div class="side"><p class="key"><b>PostgreSQL</b>모든 판단의 기준. 재시작하면 여기서 이어서 한다</p><p><b>관제 화면</b>React. 0.5초마다 새 모습을 받는다</p><p><b>Prometheus, Grafana</b>지표와 그래프</p><p><b>MCP 서버</b>“3번 로봇 왜 멈췄어?” 같은 질문에 AI가 답하도록 기록을 읽어 준다</p></div>
+  </div>
+
+  <h3 class="sub">부품 하나가 배송되는 순서</h3>
+  <ol class="steps">
+    <li><b>요청</b>라인의 잔량이 기준보다 적어지면 요청과 작업을 저장한다</li>
+    <li><b>배정</b>창고의 부품을 예약하고 가까운 로봇에 맡긴다</li>
+    <li><b>승인</b>로봇이 들어갈 창고 자리를 잡으면서 싣는 것을 허락한다</li>
+    <li><b>적재</b>창고 재고를 빼고 이동 기록을 남긴다</li>
+    <li><b>하차</b>라인의 잔량이 늘고 로봇은 자기 자리로 돌아간다</li>
+  </ol>
+
+  <h2 id="guard">무엇이 어긋나고, 어떻게 막았나</h2>
   <ul class="proof">
     <li><strong>0<small>건</small></strong><h3>같은 일을 두 로봇이 맡음</h3><p>진행 중인 작업에만 걸리는 PostgreSQL 부분 유니크 인덱스로 막았습니다. 코드가 틀려도 DB가 거절합니다.</p><p class="how">배차기 8개를 동시에 돌린 테스트</p></li>
     <li><strong>0<small>건</small></strong><h3>서버가 죽어 배송이 사라짐</h3><p>상태와 명령을 한 트랜잭션에 저장한 뒤 보냅니다. 다시 켜지면 DB를 보고 이어서 합니다.</p><p class="how">배송 중 서버를 20번 강제 종료한 테스트</p></li>
     <li><strong>0<small>건</small></strong><h3>로봇끼리 길에서 겹침</h3><p>자리 하나는 로봇 한 대만 예약합니다. 길을 한 방향으로 정해 서로 기다리는 고리도 없앴습니다.</p><p class="how">가상 24시간 모의실험 3번</p></li>
+    <li><strong>1<small>대만</small></strong><h3>마지막 부품을 여러 로봇에 약속함</h3><p>남은 수량 확인과 예약을 <code>UPDATE</code> 한 문장으로 합니다. 현재고보다 많은 예약은 DB가 거절합니다.</p><p class="how">마지막 부품을 두고 동시에 배정하기를 100번 되풀이한 테스트</p></li>
   </ul>
 
-  <h2>로봇이 끊겼다. 부품을 실었을까?</h2>
+  <h2 id="lost">로봇이 끊겼다. 부품을 실었을까?</h2>
   <p class="text">가장 어려웠던 문제입니다. 작업을 바로 넘기면 부품이 두 번 가고, 넘기지 않으면 라인이 멈춥니다. <span style="white-space:nowrap">“실었다”는</span> 보고는 끊긴 로봇에게서 오지 않습니다. 그래서 보고가 아니라 <b>서버가 싣는 것을 승인해 DB에 저장한 순간</b>을 경계로 삼았습니다.</p>
   <div class="boundary">
     <div class="before">
@@ -65,17 +88,49 @@
   </div>
   <p class="text note">운영 환경에서 배정된 로봇의 통신을 끊어 보니 30.1초 뒤에 끊겼다고 판단했고, 21ms 만에 다른 로봇이 일을 받았습니다. (한 번 시험한 결과)</p>
 
-  <h2>직접 만든 배차 점수를 버렸습니다</h2>
+  <h2 id="stock">창고 재고는 숫자 하나로 관리하지 않습니다</h2>
   <div class="split">
-    <p class="text">급한 정도, 거리, 기다린 시간을 더한 점수를 만들어 단순한 방식과 비교했습니다. 단순한 방식은 먼저 온 요청에 가까운 로봇을 보내는 것입니다. 조건 12개에서 같은 난수로 30번씩 돌려 라인이 멈춘 시간을 쟀더니 단순한 방식이 더 나았습니다. 그래서 기본값을 바꾸고, 실패한 후보와 이유를 <a href="https://github.com/ansancitiboi/linekeeper/blob/main/docs/decisions/0018-nearest-by-default.md">문서로 남겼습니다</a>.</p>
+    <div>
+      <p class="text">배정하자마자 재고를 빼면 아직 창고에 있는 부품이 전산에서 사라지고, 실을 때만 빼면 마지막 부품을 가지러 여러 대가 갑니다. 그래서 <b>배정할 때 예약하고, 실을 때 뺍니다.</b></p>
+      <p class="text gap">재고가 바뀔 때마다 이동 기록을 같은 트랜잭션에 남깁니다. 기록은 고치거나 지울 수 없어서, 숫자가 틀리면 언제 왜 틀렸는지 찾을 수 있습니다. <code>현재고 = 이동 기록의 합</code>이 맞는지도 언제든 검사할 수 있습니다. <b>배송 중에 서버를 20번 강제 종료한 테스트에서도 현재고, 예약, 출고의 식이 모두 맞았습니다.</b> <a href="https://github.com/ansancitiboi/linekeeper/blob/main/docs/decisions/0023-warehouse-stock.md">이렇게 정한 이유</a></p>
+    </div>
+    <dl class="rules">
+      <div><dt>현재고</dt><dd>이동 기록의 합</dd></div>
+      <div><dt>예약</dt><dd>아직 싣지 않은 배송의 합</dd></div>
+      <div><dt>출고</dt><dd>라인이 받음 + 운반 중 + 버림</dd></div>
+    </dl>
+  </div>
+  <p class="text gap">제품별 부품표(BOM)와 생산계획으로 부품이 언제 떨어질지도 계산해 화면에 보여줍니다.</p>
+
+  <h2 id="experiment">기본값은 실험으로 정했습니다</h2>
+  <p class="text">재고와 주문 실험은 채택 기준을 먼저 커밋하고 돌렸습니다. 새로 만든 방법이 기준을 넘지 못하면 쓰지 않았습니다.</p>
+  <div class="trial">
+    <div><h3>직접 만든 배차 점수: 버림</h3>
+    <p>급한 정도, 거리, 기다린 시간을 더한 점수를, 먼저 온 요청에 가까운 로봇을 보내는 단순한 방식과 비교했습니다. 조건 12개에서 30번씩 돌렸더니 단순한 방식이 더 나았습니다. 제 점수가 나았던 조건 하나도 다른 난수에서는 다시 나타나지 않았습니다. <a href="https://github.com/ansancitiboi/linekeeper/blob/main/docs/decisions/0018-nearest-by-default.md">기록</a></p></div>
     <div class="tally" role="img" aria-label="조건 12개 중 단순한 방식이 나은 것 6개, 직접 만든 점수가 나은 것 1개, 차이를 확인하지 못한 것 5개">
       <div style="flex:6" class="simple"><b>6</b><span>단순한 방식이 덜 멈춤</span></div>
       <div style="flex:5" class="same"><b>5</b><span>차이를 확인하지 못함</span></div>
       <div style="flex:1" class="mine"><b>1</b><span>내 점수</span></div>
     </div>
   </div>
+  <div class="trial">
+    <div><h3>라인 속도에 맞춘 재주문점: 쓰지 않음</h3>
+    <p>빨리 도는 라인이 일찍 요청하게 했습니다. 로봇이 넉넉하면 덜 멈췄지만, 모자라면 다른 라인이 더 멈췄습니다. 로봇 몇 대가 빠져도 괜찮아야 해서 바꾸지 않았습니다. <a href="https://github.com/ansancitiboi/linekeeper/blob/main/docs/decisions/0022-keep-fixed-reorder-point.md">기록</a></p></div>
+    <table><caption>라인이 멈춘 시간의 변화 (가상 23시간, 30번의 중앙값)</caption>
+      <tr><th scope="row">로봇 30대, 통신 정상</th><td>37초에서 0초</td></tr>
+      <tr><th scope="row">로봇 24대, 가끔 끊김</th><td class="worse">20,655초 늘어남</td></tr></table>
+  </div>
+  <div class="trial">
+    <div><h3>생산계획으로 하는 창고 주문(MRP): 표시에만 씀</h3>
+    <p>부품이 모자란 적은 없었지만 창고에 재고가 훨씬 많이 쌓였습니다. 계획이 한 시간 단위라 부품이 미리 와 있기 때문입니다. 주문은 재고가 기준보다 적을 때 하는 방식을 그대로 씁니다. <a href="https://github.com/ansancitiboi/linekeeper/blob/main/docs/decisions/0024-production-plan-and-mrp.md">기록</a></p></div>
+    <table><caption>기존 방식에서 MRP로 바꿨을 때 (가상 40시간)</caption>
+      <thead><tr><th scope="col">조건</th><th scope="col">모자란 부품</th><th scope="col">평균 재고</th></tr></thead>
+      <tr><th scope="row">수요가 일정함</th><td>0개 그대로</td><td class="worse">47% 늘어남</td></tr>
+      <tr><th scope="row">수요가 1.5배로 뜀</th><td>2,406개에서 0개</td><td class="worse">190% 늘어남</td></tr>
+      <tr><th scope="row">입고가 늦음</th><td>78개에서 0개</td><td class="worse">62% 늘어남</td></tr></table>
+  </div>
 
-  <h2>24시간 켜 두고 지켜봤습니다</h2>
+  <h2 id="day">24시간 켜 두고 지켜봤습니다</h2>
   <div class="split">
     <div>
       <p class="text">가상 로봇 30대를 실제 시간으로 24시간 돌렸습니다. 처음 한 시간 반 사이에 로봇, 서버, 브로커를 한 번씩 일부러 끊고 배포도 두 번 했습니다. 그때 라인이 569초 멈췄습니다.</p>
@@ -88,8 +143,9 @@
       <div><dt>요청부터 배송까지</dt><dd>중앙값 약 102초</dd></div>
     </dl>
   </div>
+  <p class="text note">창고 재고와 생산계획은 이 기록 뒤에 더한 기능이라 여기에는 들어 있지 않습니다.</p>
 
-  <h2>찾아서 고친 문제</h2>
+  <h2 id="cases">찾아서 고친 문제</h2>
   <div class="cases">
     <details open>
       <summary>배송이 끝난 직후 같은 부품을 한 번 더 요청했다</summary>
@@ -111,7 +167,14 @@
       <p>화면에 끊김을 따로 표시하고 Prometheus 지표를 더했습니다. 다시 멈춰 보고 보이는 것을 확인했습니다. <a href="https://github.com/ansancitiboi/linekeeper/blob/main/docs/troubleshooting/04-production-faults.md">자세한 기록</a></p>
     </details>
   </div>
-  <p class="text note">로봇과 라인은 시뮬레이터이고 수치는 모두 가상 공장에서 잰 값입니다. 실제 로봇의 위치 오차나 사람, 장애물은 다루지 않았습니다.</p>
+
+  <h2 id="limit">다루지 않은 것</h2>
+  <ul class="limit">
+    <li><b>실제 로봇으로 시험하지 않았습니다.</b> 로봇과 라인은 시뮬레이터이고 수치는 모두 가상 공장에서 잰 값입니다. 위치 오차나 사람, 장애물은 없습니다.</li>
+    <li><b>공급사와 생산계획은 가짜입니다.</b> 주문한 부품은 정해진 시간 뒤에 저절로 들어오고, 부품표는 한 단계입니다.</li>
+    <li><b>서버는 한 대입니다.</b> 배포할 때 잠깐 멈추고, 컴퓨터가 고장 나면 함께 멈춥니다.</li>
+    <li><b>로그인이 없습니다.</b> 그래서 관제 서버를 인터넷에 열지 않습니다. 이 페이지의 화면은 따로 만든 데모입니다.</li>
+  </ul>
 </section>
 </main>
 <a class="next night" href="https://marble-devourer-a02.notion.site/DolChat-Project-2e031fe5bfa680539bc9fc7606282e8e" target="_blank" rel="noopener"><span class="wrap"><small>다른 프로젝트</small><b>DolChat</b>아이돌과 팬이 실시간으로 소통하는 팬덤 플랫폼 (노션에서 열림)</span></a>
