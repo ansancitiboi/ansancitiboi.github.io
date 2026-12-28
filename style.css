@@ -136,16 +136,10 @@ details[open] { padding-bottom: 14px; }
 .page .head { padding-block: 40px 52px; }
 .page h1 { font-size: clamp(38px, 5vw, 62px); }
 
-/* 첫 화면의 프로젝트: 화면 폭 전체를 쓰는 두 칸. 칸 어디를 눌러도 단추의 주소로 간다. */
+/* 첫 화면의 프로젝트: 왼쪽에 소개, 오른쪽에 그림. 칸 어디를 눌러도 단추의 주소로 간다. */
 #projects { padding: 0; }
-.project { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
-.project.night { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
-.project.night .shot { order: 2; }
-.night .shot { padding: 40px 6vw 40px 0; }
-.map { background: var(--floor); align-self: stretch; display: grid; align-items: center; padding: 40px 24px 40px max(28px, calc(50vw - 562px)); }
-.map iframe { display: block; width: 100%; aspect-ratio: 1052 / 796; border: 0; pointer-events: none; }
-.about { max-width: 560px; padding: 72px 28px 72px 56px; }
-.night .about { max-width: none; padding: 88px 40px 88px max(28px, calc(50vw - 562px)); }
+.project { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; align-items: center; max-width: none; padding: 52px max(28px, calc(50vw - 562px)); background: var(--floor); }
+.project.night { background: var(--building); }
 .project h2 { font-size: clamp(38px, 4.4vw, 60px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.2; }
 .project .about p { max-width: 21em; margin-top: 12px; font-size: 19px; }
 .project .button { margin-top: 28px; }
@@ -154,11 +148,14 @@ details[open] { padding-bottom: 14px; }
 .project:has(:focus-visible) { outline: 4px solid var(--link); outline-offset: -4px; }
 .project:hover .button { background: #2d3b66; }
 .project.night:hover .button { background: var(--floor); }
-.fan { display: block; width: 100%; height: auto; font-size: 21px; font-weight: 700; }
-.fan text { fill: #fff; text-anchor: middle; }
-.fan text[fill] { fill: #18213d; }
-.fan .s { font-size: 18px; }
-.fan .on { fill: none; stroke: #8fa3d8; stroke-width: 3; stroke-linecap: round; }
+.flow { display: block; width: 100%; max-width: 500px; height: auto; margin-left: auto; font-size: 21px; font-weight: 700; }
+.flow text { fill: #fff; text-anchor: middle; }
+.flow text[fill], .light text { fill: #18213d; }
+.light .w { fill: #fff; }
+.flow .s { font-size: 18px; }
+.flow .on { fill: none; stroke: #8fa3d8; stroke-width: 3; stroke-linecap: round; }
+.flow .go { fill: none; stroke: #f26a1b; stroke-width: 4; stroke-linecap: round; }
+.flow .idle { fill: none; stroke: #a9b5cf; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 9; }
 
 .twin section { padding-block: 72px 88px; }
 .twin { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 72px; }
@@ -194,17 +191,14 @@ details[open] { padding-bottom: 14px; }
   .lead { font-size: 17px; }
   section { padding-block: 68px; }
   main .first > h2 { margin-top: 60px; }
-  .project.night .shot { order: 0; }
-  .night .shot { padding: 36px 20px 0; }
-  .map { padding: 24px 0 0; }
-  .about, .night .about { max-width: none; padding: 32px 20px 48px; justify-self: stretch; }
+  .project { padding: 36px 20px 44px; }
+  .project .shot { order: -1; }
+  .flow { margin-inline: auto; }
   .twin { gap: 0; }
   .twin section + section { padding-top: 0; }
-  .fan { max-width: 560px; }
   .head, .split, .proof, .project, .project.night, .twin, .arch, .trial, .limit, .steps { grid-template-columns: minmax(0, 1fr); }
   .proof { gap: 36px; }
   .project .about p { font-size: 17px; }
-  .map iframe { width: calc(100% - 24px); margin-inline: auto; }
   .wire { min-height: 62px; background: linear-gradient(var(--ink), var(--ink)) 28px 50% / 3px calc(100% - 24px) no-repeat; align-items: flex-start; padding-left: 50px; }
   .wire::before, .wire::after { left: 22.5px; right: auto; transform: none; border: 7px solid transparent; }
   .wire::before { top: 5px; border-top: 0; border-bottom-color: var(--ink); }
